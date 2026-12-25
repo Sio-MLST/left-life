@@ -1,0 +1,10 @@
+name = "rule110"
+defaultTargets = ["Rule110", "Open"]
+
+[[lean_lib]]
+name = "Rule110"
+globs = ["Rule110.*"]
+
+[[lean_lib]]
+name = "Open"
+globs = ["Open.*"]

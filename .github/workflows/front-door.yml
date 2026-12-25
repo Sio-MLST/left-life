@@ -1,0 +1,22 @@
+name: front door
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+  warn:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Warn if the claim or its proof changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE=$(git rev-parse HEAD~1 2>/dev/null) || exit 0
+          for f in $(git diff --name-only --no-renames "$BASE" HEAD -- Rule110/Claim.lean Rule110/Proof.lean); do
+            echo "::warning file=$f::$f changed. Check that the headline theorem still says what you mean."
+          done
